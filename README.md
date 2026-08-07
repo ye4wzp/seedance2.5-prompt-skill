@@ -1,18 +1,33 @@
+> ## 📌 这是一个二次开发版本
+>
+> **上游原作：[MapleShaw/seedance2.0-prompt-skill](https://github.com/MapleShaw/seedance2.0-prompt-skill)（MIT License）**
+>
+> 本仓库**绝大部分内容**——SKILL.md 主体、`references/` 全部方法论文档、`experiments/` 的 30+ 实测案例、
+> `projects/` 的全部创意作品——**均由原作者 [@MapleShaw](https://github.com/MapleShaw) 创作**。
+> 完整 git 历史已保留，`git log` 可见原始署名。
+>
+> **本版本新增的部分只有一项：Seedance 2.5 支持**（详见 [下方](#-本版本新增seedance-25-支持)）。
+>
+> 如果你只需要 Seedance 2.0，**请直接使用[上游仓库](https://github.com/MapleShaw/seedance2.0-prompt-skill)**，那里是第一手维护。
+
+---
+
 <div align="center">
 
 # Seedance Prompt Skill
 
-**一个面向字节跳动「即梦 Seedance 2.0」的视频 / 图片提示词生成 Agent Skill**
+**一个面向字节跳动「即梦 Seedance 2.0 / 2.5」的视频 / 图片提示词生成 Agent Skill**
 
 让 AI Agent 帮你把「想拍什么」翻译成可直接出片的专业中文提示词。
 
 [![Skill](https://img.shields.io/badge/Type-Agent%20Skill-6E56CF)](SKILL.md)
-[![Platform](https://img.shields.io/badge/Platform-即梦%20Seedance%202.0-0EA5E9)](https://jimeng.jianying.com)
+[![Platform](https://img.shields.io/badge/Platform-即梦%20Seedance%202.0%20|%202.5-0EA5E9)](https://jimeng.jianying.com)
 [![Prompts](https://img.shields.io/badge/Prompts-中文-22C55E)]()
 [![Cases](https://img.shields.io/badge/实测案例-30%2B-F59E0B)](experiments/cases)
+[![Upstream](https://img.shields.io/badge/上游-MapleShaw%2Fseedance2.0--prompt--skill-8B5CF6)](https://github.com/MapleShaw/seedance2.0-prompt-skill)
 [![License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
-[快速开始](#-快速开始) · [使用示例](#-使用示例) · [文档](#-文档) · [方法论](#-方法论亮点) · [作品](#-作品展示)
+[2.5 新增](#-本版本新增seedance-25-支持) · [快速开始](#-快速开始) · [使用示例](#-使用示例) · [文档](#-文档) · [方法论](#-方法论亮点) · [作品](#-作品展示)
 
 </div>
 
@@ -20,14 +35,63 @@
 
 ## 简介
 
-即梦 **Seedance 2.0** 是字节跳动的多模态 AI 视频生成模型，支持图片 / 视频 / 音频混合输入，可生成 4–15 秒的高质量视频。
+即梦 **Seedance** 是字节跳动的多模态 AI 视频生成模型，支持图片 / 视频 / 音频混合输入。
+**2.0** 可生成 4–15 秒视频；**2.5**（2026-07-31 发布）单次直出 30 秒，平台侧可延长至 90 秒、长视频模式最长 180 秒。
 
 但**好提示词和普通提示词，出片效果天差地别**。本项目把平台的完整能力体系、运镜 / 剪辑 / 美学方法论，以及大量真实踩坑经验，封装成一个 **Agent Skill**——接入支持 [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) 规范的工具（如 Claude Code / Cursor）后，Agent 会在你提到视频生成时自动加载它，引导你产出可直接复制到即梦平台的方案。
 
 > 本仓库是 **「Skill 本体 + 创意作品库 + 研发日志」三合一**——既能直接用，也完整记录了方法论从「春节手工踩坑」一路迭代成生产工具的全过程。
 
+## 🆕 本版本新增：Seedance 2.5 支持
+
+**这是本二次开发版本相对[上游](https://github.com/MapleShaw/seedance2.0-prompt-skill)唯一的增量。** 上游全部方法论原样继承。
+
+### 版本路由
+
+SKILL.md 新增「第 0 步：先判版本」。2.0 与 2.5 的分镜密度是两套写法，判错整条重写。
+
+| 项 | 2.0 | 2.5 |
+|:---|:---|:---|
+| 单次时长 | 15s | **30s**（延长至 90s / 长视频模式 180s） |
+| 参考素材 | 12（图9+视频3+音频3） | **50（图30+视频10+音频10）** |
+| >15s 做法 | 分段生成 + 拼接 | **≤180s 无需拼接** |
+| 真人脸 | 一律拦截 | **认证后可用** |
+| 新能力 | — | 时间戳编辑 / 绿幕·白模参考 / 片段重拍（单秒级） |
+
+### 方法论级变化：30 秒直出推翻了路径 B 的核心假设
+
+> 拼接的问题是每段衔接处都有一致性损耗，人物换脸、光影跳变。
+> **30 秒直出是一次推理生成的连续叙事，人物、场景、镜头语言从头到尾是同一套。这是本质区别。**
+
+新决策树：**≤30s 单条直出 → 30–90s 平台延长 → 90–180s 长视频模式 → >180s 才回到上游那套拼接 + 剪辑公式**。
+
+前期设计（角色卡、分镜脚本）**仍然必要**——概念不好时，直出 30 秒只是把平庸拉长了 15 秒。
+
+### 时间戳 × 长时长 = 相乘
+
+> 在 8 秒、十几秒的时长里写时间戳，你最多排两三个镜头，
+> **30 秒配上时间戳，才第一次装得下一个完整的起承转合，这两个能力是相乘的。**
+
+新增 30 秒时间戳分镜模板（5–6 段切分 + 全片一致性锁定句 + 全程规范收束段）与实测通过的完整范例。
+
+### 审查规则更新
+
+- **台词也过版权扫描**——命中常见歌名/片名会被拦（实测 `C'est la vie` 被拦，因是多首歌歌名）
+- **真人脸从「禁止」改为「需认证」**——未认证人脸不支持生成，已认证可放开
+
+### 改动清单
+
+- 新增 [`references/seedance-2.5.md`](references/seedance-2.5.md)（216 行完整增量文档，含 6 条待验证清单）
+- `SKILL.md` 15 处补丁：版本路由、核心规则分支、路径 A/B 分界、Step 2 时长档、剪辑节奏、超长视频、自检清单、CLI 限制
+- 8 个 `references/` 文件加版本对照 banner，**未改动任何上游原有内容**
+
+> ⚠️ **诚实说明**：2.5 部分基于官方发布通稿 + 三份第三方实测整理，**尚无本地 case 验证**。
+> 文档中标 🔬 的条目是「看起来成立但没亲手验过」，`seedance-2.5.md` 第 7 节列了 6 条待验证清单。
+> 上游那 30+ 个 case 全部是 2.0 的实测，含金量与本增量不在一个量级。
+
 ## 目录
 
+- [本版本新增：2.5 支持](#-本版本新增seedance-25-支持)
 - [核心特性](#-核心特性)
 - [快速开始](#-快速开始)
 - [使用示例](#-使用示例)
@@ -51,7 +115,7 @@
 
 **覆盖 10 大平台能力**：纯文本生成 · 一致性控制 · 运镜/动作复刻 · 创意/特效复刻 · 剧情补全 · 视频延长 · 声音控制 · 一镜到底 · 视频编辑 · 音乐卡点。
 
-**四条生成路径**：`A` 概念驱动（≤15s）· `B` 长视频流水线（>15s）· `C` 图生视频 · `D` 分镜板驱动。
+**四条生成路径**：`A` 概念驱动（2.0 ≤15s / 2.5 ≤30s）· `B` 长视频流水线（2.0 >15s / 2.5 >180s）· `C` 图生视频 · `D` 分镜板驱动。
 
 ## 🚀 快速开始
 
@@ -179,12 +243,26 @@ seedance-prompt-skill/
 3. 方法论改动请同步更新对应的 `references/` 文档；
 4. 提交 Pull Request 并简述改动动机与实测效果。
 
-## 📄 许可
+## 📄 许可与署名
 
-本项目以 [MIT License](LICENSE) 开源。
+本项目以 [MIT License](LICENSE) 开源，**版权归原作者 [@MapleShaw](https://github.com/MapleShaw) 所有**，
+LICENSE 文件原样保留、未做修改。
+
+**归属说明**：
+
+| 内容 | 作者 |
+|:---|:---|
+| SKILL.md 主体、`references/` 全部方法论、`experiments/` 30+ 实测案例、`projects/` 全部作品 | [@MapleShaw](https://github.com/MapleShaw)（[上游仓库](https://github.com/MapleShaw/seedance2.0-prompt-skill)） |
+| `references/seedance-2.5.md` 及 SKILL.md / references 的 2.5 版本分支标注 | 本仓库 |
+
+完整 git 历史已保留，`git log` 可逐条追溯原始作者署名。上游 remote 保留为 `upstream`。
+
+**如果你只需要 Seedance 2.0，请优先使用[上游仓库](https://github.com/MapleShaw/seedance2.0-prompt-skill)。**
+2.5 相关改动如果对上游有价值，欢迎原作者直接取用或合并，无需征询。
 
 ---
 
 <div align="center">
-<sub>提示词内容与方法论基于即梦 Seedance 2.0 官方能力实测整理 · 不隶属于字节跳动官方。</sub>
+<sub>提示词内容与方法论基于即梦 Seedance 官方能力实测整理 · 不隶属于字节跳动官方。</sub><br>
+<sub>Seedance 2.0 方法论 © <a href="https://github.com/MapleShaw">MapleShaw</a> · 2.5 增量为二次开发</sub>
 </div>
