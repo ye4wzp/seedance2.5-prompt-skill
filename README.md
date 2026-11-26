@@ -10,6 +10,11 @@
 >
 > 如果你只需要 Seedance 2.0，**请直接使用[上游仓库](https://github.com/MapleShaw/seedance2.0-prompt-skill)**，那里是第一手维护。
 
+## 🔗 相关项目
+
+- **[minimax-h3-prompt-skill](https://github.com/ye4wzp/minimax-h3-prompt-skill)** — 面向 MiniMax H3（海螺 3）的视频提示词决策补齐器，覆盖 T2VA / I2VA / FL2VA / L2VA / Ref2VA 五模式。
+- 更多 Agent Skill 与 AI 工具见 [@ye4wzp](https://github.com/ye4wzp)。
+
 ---
 
 <div align="center">
