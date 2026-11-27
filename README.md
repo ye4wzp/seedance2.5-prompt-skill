@@ -32,6 +32,8 @@
 [![Upstream](https://img.shields.io/badge/上游-MapleShaw%2Fseedance2.0--prompt--skill-8B5CF6)](https://github.com/MapleShaw/seedance2.0-prompt-skill)
 [![License](https://img.shields.io/badge/License-MIT-64748B)](LICENSE)
 
+<p><img src="docs/media/hero-cover.png" alt="Seedance 2.5 Prompt Skill" width="860"></p>
+
 [2.5 新增](#-本版本新增seedance-25-支持) · [快速开始](#-快速开始) · [使用示例](#-使用示例) · [文档](#-文档) · [方法论](#-方法论亮点) · [作品](#-作品展示)
 
 </div>
